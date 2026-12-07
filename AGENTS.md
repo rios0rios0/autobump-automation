@@ -40,7 +40,7 @@ and its matching secret; nothing else changes.
 ## Conventions
 
 - Follow [Development Guide](https://github.com/rios0rios0/guide/wiki) for coding standards and commit conventions.
-- Branch naming: `feat/`, `fix/`, `bump/x.x.x` for releases.
+- Branch naming: `feat/`, `fix/`, `refactor/`, `chore/`, `test/` or `docs/` plus a short slug; release bumps use `chore/bump-x.x.x`.
 - Always validate YAML after config changes.
 - UTF-8, LF line endings, final newline (see `.editorconfig`). Indent YAML with two spaces: YAML forbids tab indentation, so `.editorconfig`'s `indent_style = tab` does not apply to it.
 

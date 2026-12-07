@@ -7,10 +7,8 @@ These instructions summarize the repository; where they disagree with the files 
 ## Working Effectively
 
 ### Bootstrap and Test the Repository
-- Install required system dependencies:
-  - `sudo apt-get update && sudo apt-get install -y curl jq` -- takes 30-60 seconds
 - Download and test autobump binary:
-  - `curl -fsSL https://raw.githubusercontent.com/rios0rios0/autobump/main/install.sh | sh -s -- --install-dir . --force` -- downloads and installs in <1 second
+  - `curl -fsSL https://raw.githubusercontent.com/rios0rios0/autobump/main/install.sh | sh -s -- --install-dir . --force`
   - `./autobump --help` -- verify binary works
 
 ### Configuration Management
@@ -20,11 +18,11 @@ These instructions summarize the repository; where they disagree with the files 
   - **No** `providers` list. A fine-grained PAT is bound to a single resource owner, so the
     workflow runs one matrix job per owner and appends a single-owner `providers` block to a
     copy of this file at runtime
-- Validate configuration syntax: `yamllint .autobump.yaml` -- takes <1 second
+- Validate configuration syntax: `yamllint .autobump.yaml`
   - WARNING: yamllint will report missing document start "---" which is acceptable
 
 ### Testing Workflow Components
-- Setup minimal git configuration for testing:
+- Setup minimal git configuration for testing. This overwrites `~/.gitconfig`, so run it only in a disposable environment (a container or codespace), never on a machine whose git identity or signing setup matters:
   ```bash
   cat <<-EOF >~/.gitconfig
   [user]
@@ -35,16 +33,12 @@ These instructions summarize the repository; where they disagree with the files 
   EOF
   ```
 - Test autobump discover processing:
-  - `./autobump discover` -- fails with authentication errors (<1 second), which is expected without real credentials
+  - `./autobump discover` -- fails with authentication errors, which is expected without real credentials
 
 ## Validation
 
 ### Manual Workflow Testing
-- Run the complete workflow simulation:
-  1. Download dependencies (30-60 seconds)
-  2. Download Autobump binary (<1 second)
-  3. Test binary execution (<1 second)
-  4. Validate configuration syntax (<1 second)
+- Run the complete workflow simulation: download the Autobump binary, run `./autobump --help`, then validate the configuration with `yamllint .autobump.yaml`
 - The actual GitHub Actions workflow runs weekly on Wednesday at 14:00 UTC (9am EST) and can be manually triggered
 
 ### Configuration Validation Steps
@@ -153,9 +147,6 @@ secret — no other file changes.
 - GPG signing for commit verification
 
 ### Debugging
-- Check workflow runs in GitHub Actions tab
-- Review Autobump logs for authentication and processing errors
-- Ensure repository variables and secrets are properly configured
 - Test configuration changes in a fork before applying to main repository
 
 <!-- chlog:start -->
