@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'refreshed `AGENTS.md`, `.github/copilot-instructions.md` and `.github/skills/code-review/SKILL.md`: aligned the branch-naming rule with the `chore/bump-x.x.x` release branches this repository actually uses, dropped the unused `jq` install step and leftover timings, warned that the test git config overwrites `~/.gitconfig`, removed generic debugging advice, and replaced the review skill''s code-repository checks (layering, tests, mocks) with workflow-specific ones'
-time: '2026-12-07T07:36:58.428377266Z'

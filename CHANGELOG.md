@@ -22,6 +22,16 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-09
+
+### Added
+
+- added `.gitignore` with the shared ignore rules of `rios0rios0/pipelines`
+
+### Changed
+
+- refreshed `AGENTS.md`, `.github/copilot-instructions.md` and `.github/skills/code-review/SKILL.md`: aligned the branch-naming rule with the `chore/bump-x.x.x` release branches this repository actually uses, dropped the unused `jq` install step and leftover timings, warned that the test git config overwrites `~/.gitconfig`, removed generic debugging advice, and replaced the review skill's code-repository checks (layering, tests, mocks) with workflow-specific ones
+
 ## [0.5.3] - 2026-11-04
 
 ### Changed
