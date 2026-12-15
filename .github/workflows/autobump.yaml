@@ -10,10 +10,12 @@ jobs:
     name: 'autobump > run (${{ matrix.owner.name }})'
     runs-on: 'ubuntu-latest'
     strategy:
-      # a fine-grained PAT is bound to a single resource owner, so one token cannot span
-      # every owner and each one carries its own failure modes (expiry, revoked grant,
-      # organization policy). `fail-fast: false` keeps a broken token for one owner from
-      # cancelling the others
+      # each owner reads its own token, and each one carries its own failure modes (expiry,
+      # revoked grant, organization policy). The `rios0rios0` leg takes rios0rios0-bot's
+      # classic PAT, because a fine-grained PAT cannot reach a personal-account repository
+      # where its user is only a collaborator; each organization leg takes the bot's
+      # fine-grained PAT, which is bound to that single resource owner. `fail-fast: false`
+      # keeps a broken token for one owner from cancelling the others
       fail-fast: false
       matrix:
         owner:
@@ -31,12 +33,17 @@ jobs:
         run: curl -fsSL https://raw.githubusercontent.com/rios0rios0/autobump/main/install.sh | sh -s -- --install-dir . --force
 
       - name: 'Configure Git'
+        # commits are signed with SSH as the bot: `user.signingkey` points at the private key
+        # the next step writes, and `GIT_USER_EMAIL` must be the bot's no-reply address so
+        # GitHub links each commit, and its signature, to the account holding that key
         run: |
           cat <<-EOF >~/.gitconfig
           [user]
               name = ${{ vars.GIT_USER_NAME }}
               email = ${{ vars.GIT_USER_EMAIL }}
-              signingkey = ${{ vars.GIT_USER_SIGNINGKEY }}
+              signingkey = ${{ github.workspace }}/.secure_files/signing_key
+          [gpg]
+              format = ssh
           [push]
               autoSetupRemote = true
           [commit]
@@ -45,29 +52,35 @@ jobs:
 
       - name: 'Prepare Secrets'
         run: |
+          # owner-only files: ssh-keygen refuses to sign with a private key other users can read
+          umask 077
           mkdir -p '.secure_files'
-          printf '%s' "${GPG_PRIVATE_KEY}" > '.secure_files/autobump.asc'
+          # an OpenSSH private key must end with a newline, which a pasted secret often lacks,
+          # and ssh-keygen rejects the carriage returns a secret pasted on Windows carries
+          printf '%s\n' "${SSH_SIGNING_KEY}" | tr -d '\r' > '.secure_files/signing_key'
           printf '%s' "${OWNER_ACCESS_TOKEN}" > '.secure_files/github_access_token.key'
         env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          SSH_SIGNING_KEY: ${{ secrets.SSH_SIGNING_KEY }}
           OWNER_ACCESS_TOKEN: ${{ secrets[matrix.owner.secret] }}
 
       - name: 'Validate Secrets'
         run: |
-          if [ ! -s '.secure_files/autobump.asc' ]; then
-            echo 'ERROR: GPG key file is empty'
+          if ! grep -q '[^[:space:]]' '.secure_files/signing_key'; then
+            echo "ERROR: the 'SSH_SIGNING_KEY' secret is empty or not set"
             exit 1
           fi
-          if ! grep -q 'BEGIN PGP' '.secure_files/autobump.asc' || ! grep -q 'END PGP' '.secure_files/autobump.asc'; then
-            echo 'ERROR: GPG key file does not contain valid armored PGP data'
-            echo "GPG key file size (bytes): $(wc -c < '.secure_files/autobump.asc' || echo 'unknown')"
-            echo 'Ensure GPG_PRIVATE_KEY secret contains the output of: gpg --export-secret-key --armor <KEY_ID>'
+          # `-P ''` and the closed stdin keep ssh-keygen from prompting: a key that needs a
+          # passphrase fails here instead of hanging the job
+          if ! ssh-keygen -y -P '' -f '.secure_files/signing_key' </dev/null >/dev/null 2>&1; then
+            echo "ERROR: the 'SSH_SIGNING_KEY' secret is not a passphrase-free OpenSSH private key"
+            echo 'Store the whole private key file, as written by: ssh-keygen -t ed25519 -N "" -f signing_key'
             exit 1
           fi
           if [ ! -s '.secure_files/github_access_token.key' ]; then
             echo "ERROR: the '${OWNER_SECRET}' secret is empty or not set"
-            echo "Every owner needs its own fine-grained PAT, and '${OWNER_NAME}' reads it from '${OWNER_SECRET}'"
-            echo 'The token lifetime must be 366 days or less, otherwise the organizations reject it'
+            echo "Every owner has its own token, and '${OWNER_NAME}' reads it from '${OWNER_SECRET}'"
+            echo "rios0rios0 takes rios0rios0-bot's classic PAT (repo, workflow); an organization takes the bot's fine-grained PAT"
+            echo 'A fine-grained token lifetime must be 366 days or less, otherwise the organizations reject it'
             exit 1
           fi
         env:

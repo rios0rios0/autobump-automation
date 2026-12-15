@@ -13,11 +13,12 @@ These instructions summarize the repository; where they disagree with the files 
 
 ### Configuration Management
 - The main configuration file is `.autobump.yaml` containing:
-  - GPG key path for commit signing
   - `exclude_forks`
-  - **No** `providers` list. A fine-grained PAT is bound to a single resource owner, so the
-    workflow runs one matrix job per owner and appends a single-owner `providers` block to a
-    copy of this file at runtime
+  - **No** signing settings: the workflow writes `~/.gitconfig` so every commit is signed with
+    the bot's SSH key (`gpg.format = ssh`)
+  - **No** `providers` list. Every owner authenticates with its own token, so the workflow runs
+    one matrix job per owner and appends a single-owner `providers` block to a copy of this file
+    at runtime
 - Validate configuration syntax: `yamllint .autobump.yaml`
   - WARNING: yamllint will report missing document start "---" which is acceptable
 
@@ -81,7 +82,6 @@ These instructions summarize the repository; where they disagree with the files 
 #### .autobump.yaml
 Holds only the settings shared by every owner:
 ```yaml
-gpg_key_path: '.secure_files/autobump.asc'
 exclude_forks: true
 ```
 
@@ -100,11 +100,14 @@ GitHub Actions workflow that:
 - Runs weekly on Wednesday at 14:00 UTC / 9am EST (`cron: '0 14 * * 3'`)
 - Can be manually triggered via workflow_dispatch
 - Fans out into one job per owner via `strategy.matrix.owner`, each entry pairing an owner
-  name with the secret holding that owner's fine-grained PAT. `fail-fast: false` keeps one
-  owner's broken token from cancelling the others
+  name with the secret holding that owner's token. `fail-fast: false` keeps one owner's broken
+  token from cancelling the others
 - Downloads latest Autobump binary via install script
-- Configures git with repository variables and secrets
-- Validates the GPG key and the owner's token before running
+- Configures git to sign every commit with SSH as the bot (`gpg.format = ssh`, `user.signingkey`
+  naming `.secure_files/signing_key`), with `GIT_USER_NAME` and `GIT_USER_EMAIL` as the identity
+- Writes `SSH_SIGNING_KEY` and the owner's token to `.secure_files/` as owner-only files, then
+  validates both: the key must load with `ssh-keygen -y` and no passphrase, and the token file
+  must not be empty
 - Renders a single-owner config, then runs `./autobump run --config`
 - Asserts the owner was actually reached: AutoBump logs discovery failures and still exits 0,
   so the `Assert Owner Was Reached` step fails the job when the log matches
@@ -113,26 +116,34 @@ GitHub Actions workflow that:
 - Cleans up secrets after completion
 
 ### Workflow Variables and Secrets Required
-The GitHub Actions workflow expects these repository **variables** (`vars.*`):
-- `GIT_USER_NAME` - Git commit author name
-- `GIT_USER_EMAIL` - Git commit author email
-- `GIT_USER_SIGNINGKEY` - GPG signing key ID
+The workflow acts as the `rios0rios0-bot` machine user. It expects these repository
+**variables** (`vars.*`):
+- `GIT_USER_NAME` - Git commit author name, `autobump[bot]`
+- `GIT_USER_EMAIL` - Git commit author email, the bot's no-reply address
+  `368061565+rios0rios0-bot@users.noreply.github.com`; GitHub verifies a signature only when the
+  commit's email belongs to the account holding the key
 
 The GitHub Actions workflow expects these repository **secrets** (`secrets.*`):
-- `GPG_PRIVATE_KEY` - GPG private key for commit signing
-- `PERSONAL_ACCESS_TOKEN` - fine-grained PAT for the `rios0rios0` account
-- `MEDHUB_ACCESS_TOKEN` - fine-grained PAT for the `medhub-life` organization
-- `PREFY_ACCESS_TOKEN` - fine-grained PAT for the `prefy` organization
+- `SSH_SIGNING_KEY` - the bot's passphrase-free OpenSSH private key for commit signing; its
+  public half is registered on `rios0rios0-bot` as a signing key
+- `PERSONAL_ACCESS_TOKEN` - the bot's classic PAT (`repo`, `workflow`) for the `rios0rios0` account
+- `MEDHUB_ACCESS_TOKEN` - the bot's fine-grained PAT for the `medhub-life` organization
+- `PREFY_ACCESS_TOKEN` - the bot's fine-grained PAT for the `prefy` organization
 
-A fine-grained PAT is bound to a single resource owner, so one token cannot cover all three.
-Every token's lifetime must be **366 days or less**: both organizations reject longer-lived
-fine-grained tokens with `403 ... forbids access via a fine-grained personal access tokens if
-the token's lifetime is greater than 366 days`. To add an owner, add a matrix entry and its
-secret — no other file changes.
+The `rios0rios0` leg needs a classic PAT because a fine-grained PAT cannot reach a
+personal-account repository where its user is only a collaborator. A fine-grained PAT is bound to
+a single resource owner, so each organization has its own, with `Contents`, `Pull requests` and
+`Workflows` read and write and `Metadata` read. Every fine-grained token's lifetime must be
+**366 days or less**: both organizations reject longer-lived fine-grained tokens with `403 ...
+forbids access via a fine-grained personal access tokens if the token's lifetime is greater than
+366 days`. To add an owner, add a matrix entry and its secret — no other file changes.
 
 ### Common Failure Scenarios
 - **"open /home/runner/.gitconfig: no such file or directory"**: Setup git config first
 - **"No authentication mechanism implemented"**: Expected when testing without real credentials
+- **"ERROR: the 'SSH_SIGNING_KEY' secret is empty or not set"**: create the secret from the bot's private key file
+- **"ERROR: the 'SSH_SIGNING_KEY' secret is not a passphrase-free OpenSSH private key"**: the secret holds a public key, a truncated key or a key protected by a passphrase; store the whole private key file
+- **Commits show as "Unverified"**: the key's public half is not registered on `rios0rios0-bot` as a *signing* key, or `GIT_USER_EMAIL` is not the bot's no-reply address
 - **Missing variables/secrets**: Workflow will fail if repository variables or secrets are not configured
 
 ### Making Changes
@@ -144,7 +155,7 @@ secret — no other file changes.
 - Main Autobump tool repository: https://github.com/rios0rios0/autobump
 - Owners managed by the workflow matrix: `rios0rios0`, `medhub-life`, `prefy`
 - GitHub Actions for automation
-- GPG signing for commit verification
+- SSH commit signing as `rios0rios0-bot` for commit verification
 
 ### Debugging
 - Test configuration changes in a fork before applying to main repository

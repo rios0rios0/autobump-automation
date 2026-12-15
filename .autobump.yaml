@@ -1,10 +1,14 @@
 # Global settings shared by every owner.
 #
-# The `providers` block is deliberately absent. A GitHub fine-grained PAT is bound to a
-# single resource owner, so one token can never span `rios0rios0`, `medhub-life` and
-# `prefy`. `.github/workflows/autobump.yaml` runs one matrix job per owner and appends a
-# single-owner `providers` block to a copy of this file at runtime, which keeps the owner
-# list and its per-owner secret declared in exactly one place: the workflow matrix.
+# The `providers` block is deliberately absent. Every owner authenticates with its own token
+# (rios0rios0-bot's classic PAT for `rios0rios0`, and for each organization the bot's
+# fine-grained PAT, which is bound to that single resource owner), so
+# `.github/workflows/autobump.yaml` runs one matrix job per owner and appends a single-owner
+# `providers` block to a copy of this file at runtime, which keeps the owner list and its
+# per-owner secret declared in exactly one place: the workflow matrix.
+#
+# Nothing here configures signing either: the workflow writes `~/.gitconfig` so that every
+# commit is signed with the bot's SSH key (`gpg.format = ssh`).
 #
 # To run AutoBump locally against one owner, append the same block by hand:
 #
@@ -13,5 +17,4 @@
 #       token: '.secure_files/github_access_token.key'
 #       organizations:
 #         - 'rios0rios0'
-gpg_key_path: '.secure_files/autobump.asc'
 exclude_forks: true
