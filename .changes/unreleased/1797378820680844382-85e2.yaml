@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'changed commit signing from GPG to SSH: the workflow reads the bot''s OpenSSH private key from the new `SSH_SIGNING_KEY` secret, checks it with `ssh-keygen -y` and signs with `gpg.format = ssh`, replacing the `GPG_PRIVATE_KEY` secret, the `GIT_USER_SIGNINGKEY` variable and the `gpg_key_path` setting'
-time: '2026-12-15T23:53:40.680783808Z'

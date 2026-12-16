@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'changed the workflow to act as the `rios0rios0-bot` machine user: the `rios0rios0` leg now takes the bot''s classic PAT (`repo`, `workflow`), because a fine-grained PAT cannot reach a personal-account repository where its user is only a collaborator, and `GIT_USER_EMAIL` must be the bot''s no-reply address for GitHub to verify the signature'
-time: '2026-12-15T23:53:41.683887044Z'

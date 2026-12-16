@@ -22,6 +22,13 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-16
+
+### Changed
+
+- changed commit signing from GPG to SSH: the workflow reads the bot's OpenSSH private key from the new `SSH_SIGNING_KEY` secret, checks it with `ssh-keygen -y` and signs with `gpg.format = ssh`, replacing the `GPG_PRIVATE_KEY` secret, the `GIT_USER_SIGNINGKEY` variable and the `gpg_key_path` setting
+- changed the workflow to act as the `rios0rios0-bot` machine user: the `rios0rios0` leg now takes the bot's classic PAT (`repo`, `workflow`), because a fine-grained PAT cannot reach a personal-account repository where its user is only a collaborator, and `GIT_USER_EMAIL` must be the bot's no-reply address for GitHub to verify the signature
+
 ## [0.6.0] - 2026-12-09
 
 ### Added
