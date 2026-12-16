@@ -7,7 +7,7 @@ on:
 
 # the job authenticates to GitHub with the per-owner token from `.secure_files/`, so
 # `GITHUB_TOKEN` only reads: this repository for `actions/checkout`, and the latest release
-# of autobump for the download step
+# of autobump and the build provenance attestation of its archive for the download step
 permissions:
   contents: 'read'
 
@@ -39,7 +39,11 @@ jobs:
         # the latest release, fetched with this job's own token rather than by piping
         # `install.sh` from `main` into `sh`: an anonymous request shares the API's 60 an hour
         # with every job on the runner's address, and the archive has to match the
-        # `checksums.txt` of its release before it runs with the bot's tokens
+        # `checksums.txt` of its release before it runs with the bot's tokens. That checksum
+        # comes from the same release, so it proves integrity, not origin: the archive also has
+        # to carry a build provenance attestation signed by the shared Go binary pipeline
+        # (`go-binary.yaml` of rios0rios0/pipelines) in rios0rios0/autobump on a GitHub-hosted
+        # runner, or this step fails before the binary runs
         env:
           GH_TOKEN: '${{ github.token }}'
         run: |
@@ -49,6 +53,8 @@ jobs:
             --pattern "${archive}" --pattern 'checksums.txt'
           cd "${RUNNER_TEMP}/release"
           awk -v file="${archive}" '$2 == file' 'checksums.txt' | sha256sum --check --strict
+          gh attestation verify "${archive}" --repo 'rios0rios0/autobump' \
+            --signer-workflow 'rios0rios0/pipelines/.github/workflows/go-binary.yaml' --deny-self-hosted-runners
           tar -xzf "${archive}" -C "${GITHUB_WORKSPACE}" 'autobump'
 
       - name: 'Configure Git'
