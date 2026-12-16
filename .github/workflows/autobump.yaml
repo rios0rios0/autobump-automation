@@ -27,7 +27,7 @@ jobs:
             secret: 'PREFY_ACCESS_TOKEN'
     steps:
       - name: 'Checkout code'
-        uses: 'actions/checkout@v6'
+        uses: 'actions/checkout@v7'
 
       - name: 'Download Autobump'
         run: curl -fsSL https://raw.githubusercontent.com/rios0rios0/autobump/main/install.sh | sh -s -- --install-dir . --force
