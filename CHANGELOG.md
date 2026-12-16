@@ -22,6 +22,20 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-16
+
+### Changed
+
+- changed the GitHub Action `actions/checkout` from `v6` to `v7`
+
+### Fixed
+
+- fixed the install step failing with HTTP 403 whenever the GitHub API's anonymous limit of 60 requests an hour per runner address ran out: the workflow now resolves and downloads the latest autobump release with the job's own token through `gh`
+
+### Security
+
+- changed the install step to check the downloaded archive against the release's `checksums.txt` before running it, instead of piping `install.sh` from autobump's `main` branch into `sh`, and limited the job's own token to reading contents
+
 ## [0.6.1] - 2026-12-16
 
 ### Changed
