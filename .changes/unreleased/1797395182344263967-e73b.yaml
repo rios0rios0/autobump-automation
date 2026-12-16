@@ -1,0 +1,3 @@
+kind: 'Security'
+body: 'changed the install step to check the downloaded archive against the release''s `checksums.txt` before running it, instead of piping `install.sh` from autobump''s `main` branch into `sh`, and limited the job''s own token to reading contents'
+time: '2026-12-16T04:26:22.34421062Z'
