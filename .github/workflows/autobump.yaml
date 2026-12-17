@@ -43,17 +43,24 @@ jobs:
         # comes from the same release, so it proves integrity, not origin: the archive also has
         # to carry a build provenance attestation signed by the shared Go binary pipeline
         # (`go-binary.yaml` of rios0rios0/pipelines) in rios0rios0/autobump on a GitHub-hosted
-        # runner, or this step fails before the binary runs
+        # runner, or this step fails before the binary runs. gh reads that attestation from the
+        # `attestation.jsonl` the release publishes, with no request to the API; a release
+        # published before the pipeline attached that file has none, and gh fetches its
+        # attestation from the API with this job's token instead
         env:
           GH_TOKEN: '${{ github.token }}'
         run: |
           tag="$(gh release view --repo 'rios0rios0/autobump' --json 'tagName' --jq '.tagName')"
           archive="autobump-${tag}-linux-amd64.tar.gz"
           gh release download "${tag}" --repo 'rios0rios0/autobump' --dir "${RUNNER_TEMP}/release" \
-            --pattern "${archive}" --pattern 'checksums.txt'
+            --pattern "${archive}" --pattern 'checksums.txt' --pattern 'attestation.jsonl'
           cd "${RUNNER_TEMP}/release"
           awk -v file="${archive}" '$2 == file' 'checksums.txt' | sha256sum --check --strict
-          gh attestation verify "${archive}" --repo 'rios0rios0/autobump' \
+          bundle=()
+          if [ -f 'attestation.jsonl' ]; then
+            bundle=(--bundle 'attestation.jsonl')
+          fi
+          gh attestation verify "${archive}" "${bundle[@]}" --repo 'rios0rios0/autobump' \
             --signer-workflow 'rios0rios0/pipelines/.github/workflows/go-binary.yaml' --deny-self-hosted-runners
           tar -xzf "${archive}" -C "${GITHUB_WORKSPACE}" 'autobump'
 
