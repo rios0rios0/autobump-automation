@@ -1,3 +1,0 @@
-kind: 'Fixed'
-body: 'fixed the install step failing with HTTP 403 whenever the GitHub API''s anonymous limit of 60 requests an hour per runner address ran out: the workflow now resolves and downloads the latest autobump release with the job''s own token through `gh`'
-time: '2026-12-16T04:26:22.341784425Z'

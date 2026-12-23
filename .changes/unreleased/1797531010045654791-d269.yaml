@@ -1,3 +1,0 @@
-kind: 'Changed'
-body: 'changed the download of `autobump` to verify its build provenance with the `attestation.jsonl` its release publishes, which needs no request to the GitHub API; a release published before the shared pipeline attached that file is still verified through the API with the job''s token'
-time: '2026-12-17T18:10:10.045596183Z'

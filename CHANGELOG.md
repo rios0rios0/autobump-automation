@@ -22,6 +22,26 @@ Exceptions are acceptable depending on the circumstances (critical bug fixes tha
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-23
+
+### Added
+
+- added `.github/CODEOWNERS` naming `@rios0rios0` the code owner of every path, so the code-owner review the default branch requires needs the owner's approval
+
+### Changed
+
+- changed the download of `autobump` to verify its build provenance with the `attestation.jsonl` its release publishes, which needs no request to the GitHub API; a release published before the shared pipeline attached that file is still verified through the API with the job's token
+- changed the GitHub Action `actions/checkout` from `v6` to `v7`
+
+### Fixed
+
+- fixed the install step failing with HTTP 403 whenever the GitHub API's anonymous limit of 60 requests an hour per runner address ran out: the workflow now resolves and downloads the latest autobump release with the job's own token through `gh`
+
+### Security
+
+- added a build provenance check to the download of `autobump`: before it runs with the bot's tokens, its archive has to pass `gh attestation verify` against an attestation signed by the shared Go binary pipeline (`rios0rios0/pipelines/.github/workflows/go-binary.yaml`) in `rios0rios0/autobump` on a GitHub-hosted runner, so an archive built anywhere else stops the job
+- changed the install step to check the downloaded archive against the release's `checksums.txt` before running it, instead of piping `install.sh` from autobump's `main` branch into `sh`, and limited the job's own token to reading contents
+
 ## [0.6.1] - 2026-12-16
 
 ### Changed
