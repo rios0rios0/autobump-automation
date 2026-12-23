@@ -9,7 +9,7 @@ Configuration-only repository that runs [Autobump](https://github.com/rios0rios0
 ## Key Files
 
 - `.autobump.yaml` — global autobump configuration (`exclude_forks`). It carries **no** `providers` block: the workflow appends a single-owner one per matrix job. It carries no signing settings either: the workflow writes `~/.gitconfig` so every commit is signed with the bot's SSH key
-- `.github/workflows/autobump.yaml` — weekly workflow (cron `0 14 * * 3`, Wednesday 9am EST), one matrix job per owner, runs `./autobump run --config` against the rendered single-owner config
+- `.github/workflows/autobump.yaml` — weekly workflow (cron `0 14 * * 3`, Wednesday 9am EST), one matrix job per owner, runs `./autobump run --config` against the rendered single-owner config. Its `Enable Corepack` step puts Corepack's `yarn` first on `PATH`, so the lockfile refresh runs the Yarn each repository's `packageManager` pins rather than the runner's 1.22
 - `.github/workflows/claude-mention.yaml` — Claude Code assistant workflow (responds to `@claude` mentions), delegates to `rios0rios0/pipelines`
 - `.github/workflows/claude-review.yaml` — Claude Code PR review workflow, delegates to `rios0rios0/pipelines`
 - `.github/workflows/release.yaml` — creates a Git tag on merge to `main` (delegates to `rios0rios0/pipelines`)
