@@ -1,0 +1,3 @@
+kind: 'Fixed'
+body: 'fixed AutoBump failing on a repository that pins Yarn 4: the workflow now enables Corepack, so the lockfile refresh runs the Yarn each repository names in `packageManager` instead of the runner''s 1.22, which refused `backstage-plugin-code-health` and left it without a version bump'
+time: '2026-12-23T19:20:16.887527867Z'

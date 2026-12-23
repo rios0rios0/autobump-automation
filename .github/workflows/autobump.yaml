@@ -64,6 +64,19 @@ jobs:
             --signer-workflow 'rios0rios0/pipelines/.github/workflows/go-binary.yaml' --deny-self-hosted-runners
           tar -xzf "${archive}" -C "${GITHUB_WORKSPACE}" 'autobump'
 
+      - name: 'Enable Corepack'
+        # after it moves a version AutoBump regenerates `yarn.lock` with the `yarn` on PATH. The
+        # runner's own is Yarn 1.22, which refuses a repository whose `packageManager` pins
+        # another version, and that repository then gets no bump at all. Corepack's `yarn` runs
+        # the version each repository pins. Node 25 stopped bundling Corepack, so it is installed
+        # where it is missing, and its shim goes into a directory of its own, on PATH from the
+        # next step on, instead of replacing the runner's `yarn`
+        run: |
+          command -v corepack >/dev/null 2>&1 || npm install --global --ignore-scripts 'corepack@0.34.7'
+          corepack_dir="$(mktemp -d "${RUNNER_TEMP}/corepack.XXXXXX")"
+          corepack enable --install-directory "${corepack_dir}" yarn
+          echo "${corepack_dir}" >>"${GITHUB_PATH}"
+
       - name: 'Configure Git'
         # commits are signed with SSH as the bot: `user.signingkey` points at the private key
         # the next step writes, and `GIT_USER_EMAIL` must be the bot's no-reply address so
