@@ -1,3 +1,0 @@
-kind: 'Security'
-body: 'added a build provenance check to the download of `autobump`: before it runs with the bot''s tokens, its archive has to pass `gh attestation verify` against an attestation signed by the shared Go binary pipeline (`rios0rios0/pipelines/.github/workflows/go-binary.yaml`) in `rios0rios0/autobump` on a GitHub-hosted runner, so an archive built anywhere else stops the job'
-time: '2026-12-16T21:53:51.163286317Z'
