@@ -44,8 +44,10 @@ cannot reach a personal-account repository where its user is only a collaborator
 organization's token is the bot's fine-grained PAT, bound to that single resource owner, with
 `Contents`, `Pull requests` and `Workflows` read and write and `Metadata` read. A fine-grained
 token's lifetime must be **366 days or less** — both organizations reject longer-lived
-fine-grained tokens with a 403. Adding an owner means adding a matrix entry in the workflow
-and its matching secret; nothing else changes.
+fine-grained tokens with a 403. Adding an owner means adding a matrix entry in the workflow, its
+matching secret, and a line for that secret in `OWNER_ACCESS_TOKEN` of the `Prepare Secrets` step;
+nothing else changes. That step names every token on purpose: GitHub cannot tell which secret a
+name computed from the matrix needs, and would hand the runner every secret of the repository.
 
 ## Conventions
 
