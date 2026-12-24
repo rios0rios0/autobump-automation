@@ -136,7 +136,8 @@ a single resource owner, so each organization has its own, with `Contents`, `Pul
 `Workflows` read and write and `Metadata` read. Every fine-grained token's lifetime must be
 **366 days or less**: both organizations reject longer-lived fine-grained tokens with `403 ...
 forbids access via a fine-grained personal access tokens if the token's lifetime is greater than
-366 days`. To add an owner, add a matrix entry and its secret — no other file changes.
+366 days`. To add an owner, add a matrix entry, its secret, and a line for that secret in
+`OWNER_ACCESS_TOKEN` of the `Prepare Secrets` step — no other file changes.
 
 ### Common Failure Scenarios
 - **"open /home/runner/.gitconfig: no such file or directory"**: Setup git config first

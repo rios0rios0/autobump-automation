@@ -106,7 +106,17 @@ jobs:
           printf '%s' "${OWNER_ACCESS_TOKEN}" > '.secure_files/github_access_token.key'
         env:
           SSH_SIGNING_KEY: ${{ secrets.SSH_SIGNING_KEY }}
-          OWNER_ACCESS_TOKEN: ${{ secrets[matrix.owner.secret] }}
+          # each token is named, because GitHub cannot tell which secret a name computed from the
+          # matrix needs and would hand this runner every secret of the repository. `case` returns
+          # the value of the line that matches even when it is empty, so a secret that is not set
+          # reaches the next step as an empty string, never as `false` or as another owner's token
+          OWNER_ACCESS_TOKEN: |-
+            ${{ case(
+              matrix.owner.secret == 'PERSONAL_ACCESS_TOKEN', secrets.PERSONAL_ACCESS_TOKEN,
+              matrix.owner.secret == 'MEDHUB_ACCESS_TOKEN', secrets.MEDHUB_ACCESS_TOKEN,
+              matrix.owner.secret == 'PREFY_ACCESS_TOKEN', secrets.PREFY_ACCESS_TOKEN,
+              ''
+            ) }}
 
       - name: 'Validate Secrets'
         run: |
@@ -124,6 +134,7 @@ jobs:
           if [ ! -s '.secure_files/github_access_token.key' ]; then
             echo "ERROR: the '${OWNER_SECRET}' secret is empty or not set"
             echo "Every owner has its own token, and '${OWNER_NAME}' reads it from '${OWNER_SECRET}'"
+            echo "A secret that the 'Prepare Secrets' step does not name in OWNER_ACCESS_TOKEN reads as empty too"
             echo "rios0rios0 takes rios0rios0-bot's classic PAT (repo, workflow); an organization takes the bot's fine-grained PAT"
             echo 'A fine-grained token lifetime must be 366 days or less, otherwise the organizations reject it'
             exit 1

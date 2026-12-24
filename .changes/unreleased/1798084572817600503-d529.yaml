@@ -1,0 +1,3 @@
+kind: 'Security'
+body: 'restricted the secrets that reach the workflow''s runner to the ones it uses: the `Prepare Secrets` step names each owner''s token instead of computing the name from the matrix, which made GitHub send every secret of the repository'
+time: '2026-12-24T03:56:12.817480456Z'
