@@ -29,8 +29,8 @@ jobs:
             secret: 'PERSONAL_ACCESS_TOKEN'
           - name: 'medhub-life'
             secret: 'MEDHUB_ACCESS_TOKEN'
-          - name: 'prefy'
-            secret: 'PREFY_ACCESS_TOKEN'
+          - name: 'municip'
+            secret: 'MUNICIP_ACCESS_TOKEN'
     steps:
       - name: 'Checkout code'
         uses: 'actions/checkout@v7'
@@ -114,7 +114,7 @@ jobs:
             ${{ case(
               matrix.owner.secret == 'PERSONAL_ACCESS_TOKEN', secrets.PERSONAL_ACCESS_TOKEN,
               matrix.owner.secret == 'MEDHUB_ACCESS_TOKEN', secrets.MEDHUB_ACCESS_TOKEN,
-              matrix.owner.secret == 'PREFY_ACCESS_TOKEN', secrets.PREFY_ACCESS_TOKEN,
+              matrix.owner.secret == 'MUNICIP_ACCESS_TOKEN', secrets.MUNICIP_ACCESS_TOKEN || secrets.PREFY_ACCESS_TOKEN,
               ''
             ) }}
 
