@@ -12,7 +12,7 @@ Take a look at the [Autobump repository](https://github.com/rios0rios0/autobump)
 
 ## Configuration
 
-The weekly workflow (Wednesday, 9am EST) runs one job per owner, acting as the `rios0rios0-bot`
+The weekly workflow (Monday, 9am EST) runs one job per owner, acting as the `rios0rios0-bot`
 machine user, and each owner reads its own token from its own secret:
 
 | Owner         | Secret                  | Token                                                        |
