@@ -45,9 +45,11 @@ organization's token is the bot's fine-grained PAT, bound to that single resourc
 `Contents`, `Pull requests` and `Workflows` read and write and `Metadata` read. A fine-grained
 token's lifetime must be **366 days or less** — both organizations reject longer-lived
 fine-grained tokens with a 403. Adding an owner means adding a matrix entry in the workflow, its
-matching secret, and a line for that secret in `OWNER_ACCESS_TOKEN` of the `Prepare Secrets` step;
-nothing else changes. That step names every token on purpose: GitHub cannot tell which secret a
-name computed from the matrix needs, and would hand the runner every secret of the repository.
+matching secret, and a line for that secret in `OWNER_ACCESS_TOKEN` of the `Prepare Secrets` step.
+`.autobump.yaml` does not change, but the owner lists in this file, `README.md` and
+`.github/copilot-instructions.md` do. That step names every token on purpose: GitHub cannot tell
+which secret a name computed from the matrix needs, and would hand the runner every secret of the
+repository.
 
 ## Conventions
 

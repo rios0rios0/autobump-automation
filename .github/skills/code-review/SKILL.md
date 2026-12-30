@@ -1,6 +1,6 @@
 ---
 name: code-review
-description: "Review pull requests and diffs in autobump-automation — the scheduled workflows that run autobump across the estate — against the rios0rios0/guide standards, with extra weight on the blast radius of the project list, secret scoping, and SHA-pinned actions. Use when reviewing a PR, a branch, or staged changes here."
+description: "Review pull requests and diffs in autobump-automation — the scheduled workflows that run autobump across the estate — against the rios0rios0/guide standards, with extra weight on the blast radius of the owner matrix, secret scoping, and SHA-pinned actions. Use when reviewing a PR, a branch, or staged changes here."
 ---
 
 # Code review — `autobump-automation`

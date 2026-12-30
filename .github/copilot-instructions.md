@@ -45,7 +45,6 @@ These instructions summarize the repository; where they disagree with the files 
 ### Configuration Validation Steps
 - Validate YAML syntax: `yamllint .autobump.yaml`
 - Test autobump config parsing: `./autobump discover` (expect authentication errors)
-- Check that secret file paths referenced in config exist in the runner environment
 
 ## Common Tasks
 
@@ -102,7 +101,10 @@ GitHub Actions workflow that:
 - Fans out into one job per owner via `strategy.matrix.owner`, each entry pairing an owner
   name with the secret holding that owner's token. `fail-fast: false` keeps one owner's broken
   token from cancelling the others
-- Downloads latest Autobump binary via install script
+- Downloads the latest Autobump release with `gh release download` (not `install.sh`) and checks
+  the archive against the release's `checksums.txt` and its build provenance attestation
+  (`gh attestation verify`) before it runs
+- Enables Corepack so the lockfile refresh runs the Yarn each repository's `packageManager` pins
 - Configures git to sign every commit with SSH as the bot (`gpg.format = ssh`, `user.signingkey`
   naming `.secure_files/signing_key`), with `GIT_USER_NAME` and `GIT_USER_EMAIL` as the identity
 - Writes `SSH_SIGNING_KEY` and the owner's token to `.secure_files/` as owner-only files, then
@@ -137,7 +139,8 @@ a single resource owner, so each organization has its own, with `Contents`, `Pul
 **366 days or less**: both organizations reject longer-lived fine-grained tokens with `403 ...
 forbids access via a fine-grained personal access tokens if the token's lifetime is greater than
 366 days`. To add an owner, add a matrix entry, its secret, and a line for that secret in
-`OWNER_ACCESS_TOKEN` of the `Prepare Secrets` step — no other file changes.
+`OWNER_ACCESS_TOKEN` of the `Prepare Secrets` step. `.autobump.yaml` does not change, but the
+owner lists in this file, `AGENTS.md` and `README.md` do.
 
 ### Common Failure Scenarios
 - **"open /home/runner/.gitconfig: no such file or directory"**: Setup git config first
