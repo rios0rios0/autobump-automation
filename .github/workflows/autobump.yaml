@@ -1,8 +1,11 @@
 on:
   schedule:
     # GitHub cron is fixed to UTC and never follows daylight saving, so this stays pinned
-    # to 9am EST (14:00 UTC) and lands at 10am local while the US east coast is on EDT
-    - cron: '0 14 * * 3' # https://crontab.guru/#0_14_*_*_3 "At 14:00 on Wednesday (9am EST)."
+    # to 9am EST (14:00 UTC) and lands at 10am local while the US east coast is on EDT.
+    # Monday is this workflow's own day: the documentation refresh of `config-automation` runs
+    # on Wednesday and `autoupdate-automation` on the other five days, because pull requests the
+    # three opened on the same day in the same repository conflicted. Check both before moving it
+    - cron: '0 14 * * 1' # https://crontab.guru/#0_14_*_*_1 "At 14:00 on Monday (9am EST)."
   workflow_dispatch: # allows manual triggering of the workflow
 
 # the job authenticates to GitHub with the per-owner token from `.secure_files/`, so

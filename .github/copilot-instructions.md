@@ -40,7 +40,7 @@ These instructions summarize the repository; where they disagree with the files 
 
 ### Manual Workflow Testing
 - Run the complete workflow simulation: download the Autobump binary, run `./autobump --help`, then validate the configuration with `yamllint .autobump.yaml`
-- The actual GitHub Actions workflow runs weekly on Wednesday at 14:00 UTC (9am EST) and can be manually triggered
+- The actual GitHub Actions workflow runs weekly on Monday at 14:00 UTC (9am EST) and can be manually triggered
 
 ### Configuration Validation Steps
 - Validate YAML syntax: `yamllint .autobump.yaml`
@@ -96,7 +96,7 @@ providers:
 
 #### .github/workflows/autobump.yaml
 GitHub Actions workflow that:
-- Runs weekly on Wednesday at 14:00 UTC / 9am EST (`cron: '0 14 * * 3'`)
+- Runs weekly on Monday at 14:00 UTC / 9am EST (`cron: '0 14 * * 1'`)
 - Can be manually triggered via workflow_dispatch
 - Fans out into one job per owner via `strategy.matrix.owner`, each entry pairing an owner
   name with the secret holding that owner's token. `fail-fast: false` keeps one owner's broken
