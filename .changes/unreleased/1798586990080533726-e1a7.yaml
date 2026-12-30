@@ -1,0 +1,3 @@
+kind: 'Changed'
+body: 'changed the owner `prefy` to `municip`, the new name of the organization; the workflow still accepts the secret with the old name until the new one is set'
+time: '2026-12-29T23:29:50.080329313Z'

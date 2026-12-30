@@ -19,7 +19,11 @@ machine user, and each owner reads its own token from its own secret:
 |---------------|-------------------------|--------------------------------------------------------------|
 | `rios0rios0`  | `PERSONAL_ACCESS_TOKEN` | `rios0rios0-bot`'s classic PAT, scopes `repo` and `workflow` |
 | `medhub-life` | `MEDHUB_ACCESS_TOKEN`   | `rios0rios0-bot`'s fine-grained PAT for `medhub-life`        |
-| `prefy`       | `PREFY_ACCESS_TOKEN`    | `rios0rios0-bot`'s fine-grained PAT for `prefy`              |
+| `municip`     | `MUNICIP_ACCESS_TOKEN`  | `rios0rios0-bot`'s fine-grained PAT for `municip`            |
+
+The organization `municip` was called `prefy`. Until `MUNICIP_ACCESS_TOKEN` exists, the workflow reads
+`PREFY_ACCESS_TOKEN` in its place. Set the new one, delete the old one, and then take the old name out
+of the workflow and this paragraph out of here.
 
 The `rios0rios0` leg needs a classic PAT because a fine-grained PAT cannot reach a personal-account
 repository where its user is only a collaborator. Each organization's fine-grained PAT is bound to

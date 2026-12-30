@@ -4,7 +4,7 @@ This file provides guidance to AI coding agents (Claude Code, Codex, Cursor, Git
 
 ## Overview
 
-Configuration-only repository that runs [Autobump](https://github.com/rios0rios0/autobump) via GitHub Actions to version-bump repositories owned by `rios0rios0`, `medhub-life` and `prefy`. No build process or source code.
+Configuration-only repository that runs [Autobump](https://github.com/rios0rios0/autobump) via GitHub Actions to version-bump repositories owned by `rios0rios0`, `medhub-life` and `municip`. No build process or source code.
 
 ## Key Files
 
@@ -35,7 +35,7 @@ signature only when the commit's email belongs to the account holding the key).
 
 Secrets (`secrets.*`): `SSH_SIGNING_KEY`, the bot's passphrase-free OpenSSH private key, plus one
 token per owner — `PERSONAL_ACCESS_TOKEN` (`rios0rios0`), `MEDHUB_ACCESS_TOKEN` (`medhub-life`),
-`PREFY_ACCESS_TOKEN` (`prefy`). The `Prepare Secrets` step writes the key to
+`MUNICIP_ACCESS_TOKEN` (`municip`). The `Prepare Secrets` step writes the key to
 `.secure_files/signing_key` as an owner-only file, and `~/.gitconfig` names it in `user.signingkey`
 with `gpg.format = ssh`.
 

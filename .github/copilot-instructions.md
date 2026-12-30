@@ -128,7 +128,7 @@ The GitHub Actions workflow expects these repository **secrets** (`secrets.*`):
   public half is registered on `rios0rios0-bot` as a signing key
 - `PERSONAL_ACCESS_TOKEN` - the bot's classic PAT (`repo`, `workflow`) for the `rios0rios0` account
 - `MEDHUB_ACCESS_TOKEN` - the bot's fine-grained PAT for the `medhub-life` organization
-- `PREFY_ACCESS_TOKEN` - the bot's fine-grained PAT for the `prefy` organization
+- `MUNICIP_ACCESS_TOKEN` - the bot's fine-grained PAT for the `municip` organization
 
 The `rios0rios0` leg needs a classic PAT because a fine-grained PAT cannot reach a
 personal-account repository where its user is only a collaborator. A fine-grained PAT is bound to
@@ -154,7 +154,7 @@ forbids access via a fine-grained personal access tokens if the token's lifetime
 
 ### Integration Points
 - Main Autobump tool repository: https://github.com/rios0rios0/autobump
-- Owners managed by the workflow matrix: `rios0rios0`, `medhub-life`, `prefy`
+- Owners managed by the workflow matrix: `rios0rios0`, `medhub-life`, `municip`
 - GitHub Actions for automation
 - SSH commit signing as `rios0rios0-bot` for commit verification
 
